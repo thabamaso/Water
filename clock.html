@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Clock</title>
+  <style>
+    /* ---- Page background ---- */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      margin-bottom: 40px;
+      color: #e0e0ff;
+      text-transform: uppercase;
+    }
+
+    /* ---- Analog Clock ---- */
+    .analog-clock {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1e2a45, #0d1b2a);
+      border: 6px solid #4a90d9;
+      box-shadow: 0 0 30px rgba(74, 144, 217, 0.5), inset 0 0 20px rgba(0,0,0,0.5);
+      margin-bottom: 40px;
+    }
+
+    /* Hour markers (the 12 lines around the clock) */
+    .marker {
+      position: absolute;
+      width: 3px;
+      height: 14px;
+      background: #a0b8d8;
+      top: 10px;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 2px;
+    }
+
+    /* The three clock hands */
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 4px;
+    }
+
+    .hour-hand {
+      width: 6px;
+      height: 75px;
+      background: #e0e0ff;
+      margin-left: -3px;
+    }
+
+    .minute-hand {
+      width: 4px;
+      height: 100px;
+      background: #4a90d9;
+      margin-left: -2px;
+    }
+
+    .second-hand {
+      width: 2px;
+      height: 110px;
+      background: #ff6b6b;
+      margin-left: -1px;
+    }
+
+    /* Center dot */
+    .center-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #ff6b6b;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+
+    /* ---- Digital Clock ---- */
+    .digital-clock {
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(74, 144, 217, 0.4);
+      border-radius: 16px;
+      padding: 20px 40px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .digital-time {
+      font-size: 3.5rem;
+      font-weight: bold;
+      letter-spacing: 6px;
+      color: #4a90d9;
+      text-shadow: 0 0 20px rgba(74, 144, 217, 0.8);
+      font-variant-numeric: tabular-nums; /* stops the numbers jumping around */
+    }
+
+    .digital-date {
+      font-size: 1rem;
+      color: #a0b8d8;
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Current Time</h1>
+
+  <!-- ANALOG CLOCK -->
+  <div class="analog-clock" id="analogClock">
+    <!-- Hour markers are added by JavaScript below -->
+    <div class="hand hour-hand"   id="hourHand"></div>
+    <div class="hand minute-hand" id="minuteHand"></div>
+    <div class="hand second-hand" id="secondHand"></div>
+    <div class="center-dot"></div>
+  </div>
+
+  <!-- DIGITAL CLOCK -->
+  <div class="digital-clock">
+    <div class="digital-time" id="digitalTime">00:00:00</div>
+    <div class="digital-date" id="digitalDate"></div>
+  </div>
+
+  <script>
+    // ---- Add hour markers around the analog clock ----
+    const clock = document.getElementById('analogClock');
+    for (let i = 0; i < 12; i++) {
+      const marker = document.createElement('div');
+      marker.classList.add('marker');
+      // Rotate each marker evenly around 360 degrees
+      // translateX(-50%) centers the marker horizontally
+      marker.style.transform = `rotate(${i * 30}deg) translateX(-50%)`;
+      clock.appendChild(marker);
+    }
+
+    // ---- Day names and Month names for the date display ----
+    const days   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+
+    // ---- The main function that runs every second ----
+    function updateClock() {
+      const now = new Date(); // Get the current time
+
+      const hours   = now.getHours();
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+
+      // -- Move the analog hands --
+      // Each hand rotates a certain number of degrees based on the time.
+      // A full circle is 360 degrees.
+      const secondDeg = seconds * 6;           // 60 seconds × 6° = 360°
+      const minuteDeg = minutes * 6 + seconds * 0.1; // smooth minute movement
+      const hourDeg   = (hours % 12) * 30 + minutes * 0.5; // 12 hours × 30° = 360°
+
+      document.getElementById('secondHand').style.transform = `rotate(${secondDeg}deg)`;
+      document.getElementById('minuteHand').style.transform = `rotate(${minuteDeg}deg)`;
+      document.getElementById('hourHand').style.transform   = `rotate(${hourDeg}deg)`;
+
+      // -- Update the digital time display --
+      // padStart(2, '0') makes sure we always show two digits, e.g. "09" not "9"
+      const h  = String(hours).padStart(2, '0');
+      const m  = String(minutes).padStart(2, '0');
+      const s  = String(seconds).padStart(2, '0');
+      document.getElementById('digitalTime').textContent = `${h}:${m}:${s}`;
+
+      // -- Update the date display --
+      const dayName   = days[now.getDay()];
+      const monthName = months[now.getMonth()];
+      const date      = now.getDate();
+      const year      = now.getFullYear();
+      document.getElementById('digitalDate').textContent = `${dayName}, ${monthName} ${date}, ${year}`;
+    }
+
+    // Run once right away so the clock shows immediately (no blank flash)
+    updateClock();
+
+    // Then run every 1000 milliseconds (= 1 second) forever
+    setInterval(updateClock, 1000);
+  </script>
+
+</body>
+</html>
